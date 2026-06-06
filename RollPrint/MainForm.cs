@@ -40,7 +40,7 @@ namespace RollPrint
         {
             switch (e.Action)
             {
-                case NotifyCollectionChangedAction.Add: // если добавление
+                case NotifyCollectionChangedAction.Add: // ГҐГ±Г«ГЁ Г¤Г®ГЎГ ГўГ«ГҐГ­ГЁГҐ
                     if (e.NewItems?[0] is CanvasItem newItem)
                     {
                         imageHandler.GenerateFinalImage();
@@ -49,10 +49,10 @@ namespace RollPrint
                         saveButton.Enabled = true;
                         if (bluetoothStatusControl1.BluetoothStatus == BluetoothStatusControl.Status.On) sendToDeviceButton.Enabled = true;
                         clearCanvasButton.Enabled = true;
-                        new MaterialSnackBar("Готово", 500).Show(this);
+                        new MaterialSnackBar("ГѓГ®ГІГ®ГўГ®", 500).Show(this);
                     }
                     break;
-                case NotifyCollectionChangedAction.Remove: // если удаление
+                case NotifyCollectionChangedAction.Remove: // ГҐГ±Г«ГЁ ГіГ¤Г Г«ГҐГ­ГЁГҐ
                     if (e.OldItems?[0] is CanvasItem oldItem)
                     {
                         if (imageHandler.Items.Count == 0)
@@ -68,10 +68,10 @@ namespace RollPrint
                             imageHandler.Items[i].GenInfoText(imageHandler.Items[i].DescriptionText); //= Regex.Replace(imageHandler.Items[i].DisplayName, @"(^\d*)", imageHandler.Items[i].Position.ToString());
                             canvasItemsBox.Items[i].Text = imageHandler.Items[i].HeaderText; canvasItemsBox.Items[i].SecondaryText = imageHandler.Items[i].DescriptionText;
                         }
-                        new MaterialSnackBar("Готово", 500).Show(this);
+                        new MaterialSnackBar("ГѓГ®ГІГ®ГўГ®", 500).Show(this);
                     }
                     break;
-                case NotifyCollectionChangedAction.Replace: // если замена
+                case NotifyCollectionChangedAction.Replace: // ГҐГ±Г«ГЁ Г§Г Г¬ГҐГ­Г 
                     if ((e.NewItems?[0] is CanvasItem replacingItem) &&
                         (e.OldItems?[0] is CanvasItem replacedItem))
                     {
@@ -98,16 +98,16 @@ namespace RollPrint
         {
             switch (color)
             {
-                case "Белый":
+                case "ГЃГҐГ«Г»Г©":
                     imageHandler.PaperColor = Color.White;
                     break;
-                case "Жёлтый":
+                case "Г†ВёГ«ГІГ»Г©":
                     imageHandler.PaperColor = Color.Yellow;
                     break;
-                case "Розовый":
+                case "ГђГ®Г§Г®ГўГ»Г©":
                     imageHandler.PaperColor = Color.Pink;
                     break;
-                case "Синий":
+                case "Г‘ГЁГ­ГЁГ©":
                     imageHandler.PaperColor = Color.Blue;
                     break;
                 default:
@@ -120,14 +120,14 @@ namespace RollPrint
             switch (color.Name)
             {
                 case "White":
-                    return "Белый";
+                    return "ГЃГҐГ«Г»Г©";
                 case "Pink":
-                    return "Розовый";
+                    return "ГђГ®Г§Г®ГўГ»Г©";
                 case "Blue":
-                    return "Синий";
+                    return "Г‘ГЁГ­ГЁГ©";
                 case "Yellow":
-                    return "Жёлтый";
-                default: return "Неизвестный";
+                    return "Г†ВёГ«ГІГ»Г©";
+                default: return "ГЌГҐГЁГ§ГўГҐГ±ГІГ­Г»Г©";
             }
         }
 
@@ -164,12 +164,59 @@ namespace RollPrint
             if (d == DialogResult.OK) { imageHandler.ImageToPrint.Save(sf.FileName); }
         }
 
+        private BluetoothStatusControl.Status GetBluetoothStatus()
+        {
+            try
+            {
+                // First check if Bluetooth hardware is supported at all
+                if (!BluetoothRadio.IsSupported)
+                {
+                    return BluetoothStatusControl.Status.NotSupported;
+                }
+
+                // Try to access the primary radio to determine if it's powered on or off
+                try
+                {
+                    BluetoothRadio primaryRadio = BluetoothRadio.PrimaryRadio;
+                    if (primaryRadio != null)
+                    {
+                        if (primaryRadio.Mode == RadioMode.PowerOff)
+                        {
+                            return BluetoothStatusControl.Status.Off;
+                        }
+                        else
+                        {
+                            return BluetoothStatusControl.Status.On;
+                        }
+                    }
+                    else
+                    {
+                        return BluetoothStatusControl.Status.NotSupported;
+                    }
+                }
+                catch (NullReferenceException)
+                {
+                    // Hardware not present or inaccessible
+                    return BluetoothStatusControl.Status.NotSupported;
+                }
+            }
+            catch (Exception)
+            {
+                // Default to NotSupported on any unexpected error
+                return BluetoothStatusControl.Status.NotSupported;
+            }
+        }
+
         private void BluetoothServiceBackgroundWorker_DoWork(object sender, System.ComponentModel.DoWorkEventArgs e)
         {
             while (true)
             {
-                if (bluetoothStatusControl1.BluetoothStatus != BluetoothStatusControl.Status.On && BluetoothRadio.IsSupported) { bluetoothStatusControl1.BluetoothStatus = BluetoothStatusControl.Status.On; }
-                else if (bluetoothStatusControl1.BluetoothStatus == BluetoothStatusControl.Status.On && !BluetoothRadio.IsSupported) { bluetoothStatusControl1.BluetoothStatus = BluetoothStatusControl.Status.OffOrNotSupported; }
+                BluetoothStatusControl.Status currentStatus = GetBluetoothStatus();
+                if (bluetoothStatusControl1.BluetoothStatus != currentStatus)
+                {
+                    bluetoothStatusControl1.BluetoothStatus = currentStatus;
+                }
+                System.Threading.Thread.Sleep(1000); // Poll every second
             }
         }
 
@@ -186,13 +233,13 @@ namespace RollPrint
         private void ClearCanvasButton_Click(object sender, EventArgs e)
         {
             imageHandler.Items.Clear();
-            new MaterialSnackBar("Холст очищен").Show(this);
+            new MaterialSnackBar("Г•Г®Г«Г±ГІ Г®Г·ГЁГ№ГҐГ­").Show(this);
         }
 
         private void AddSeparatorButton_Click(object sender, EventArgs e)
         {
             imageHandler.AddSeparator();
-            new MaterialSnackBar("Разделитель добавлен").Show(this);
+            new MaterialSnackBar("ГђГ Г§Г¤ГҐГ«ГЁГІГҐГ«Гј Г¤Г®ГЎГ ГўГ«ГҐГ­").Show(this);
         }
 
         private void sendToDeviceButton_Click(object sender, EventArgs e)
@@ -204,7 +251,7 @@ namespace RollPrint
         {
             var devices = new BluetoothDeviceInfo[] { };
             BluetoothDeviceInfo myDevice = new BluetoothDeviceInfo(new BluetoothAddress(242772606683656));
-            this.Invoke(new Action(() => new MaterialSnackBar("Отправляем файл...").Show(this)));
+            this.Invoke(new Action(() => new MaterialSnackBar("ГЋГІГЇГ°Г ГўГ«ГїГҐГ¬ ГґГ Г©Г«...").Show(this)));
             var fileName = $"printImage_{DateTime.Now.ToString(@"dd_MM_yyyyTHH_mm")}.png";
             Uri uri = new Uri($"obex://{myDevice.DeviceAddress}/{fileName}");
             ObexWebRequest req = new ObexWebRequest(uri);
@@ -220,35 +267,35 @@ namespace RollPrint
                 switch (rsp.StatusCode)
                 {
                     case ObexStatusCode.OK | ObexStatusCode.Final:
-                        this.Invoke(new Action(() => new MaterialSnackBar("Файл передан успешно").Show(this)));
+                        this.Invoke(new Action(() => new MaterialSnackBar("Г”Г Г©Г« ГЇГҐГ°ГҐГ¤Г Г­ ГіГ±ГЇГҐГёГ­Г®").Show(this)));
                         break;
                     case ObexStatusCode.Forbidden | ObexStatusCode.Final:
-                        this.Invoke(new Action(() => new MaterialSnackBar("Отказано в получении файла").Show(this)));
+                        this.Invoke(new Action(() => new MaterialSnackBar("ГЋГІГЄГ Г§Г Г­Г® Гў ГЇГ®Г«ГіГ·ГҐГ­ГЁГЁ ГґГ Г©Г«Г ").Show(this)));
                         break;
                     default:
-                        this.Invoke(new Action(() => new MaterialSnackBar("Неизвестный статус передачи файла").Show(this)));
+                        this.Invoke(new Action(() => new MaterialSnackBar("ГЌГҐГЁГ§ГўГҐГ±ГІГ­Г»Г© Г±ГІГ ГІГіГ± ГЇГҐГ°ГҐГ¤Г Г·ГЁ ГґГ Г©Г«Г ").Show(this)));
                         break;
                 }
                 rsp.Dispose();
             }
             catch (WebException ex)
             {
-                this.Invoke(new Action(() => new MaterialSnackBar("Не удалось передать файл").Show(this)));
+                this.Invoke(new Action(() => new MaterialSnackBar("ГЌГҐ ГіГ¤Г Г«Г®Г±Гј ГЇГҐГ°ГҐГ¤Г ГІГј ГґГ Г©Г«").Show(this)));
                 if (ex.InnerException is EndOfStreamException)
                 {
-                    this.Invoke(new Action(() => new MaterialDialog(this, "Ошибка Bluetooth", "При передаче файла отключился Bluetooth. Проверьте подключение к Bluetooth на устройстве.").ShowDialog(this)));
+                    this.Invoke(new Action(() => new MaterialDialog(this, "ГЋГёГЁГЎГЄГ  Bluetooth", "ГЏГ°ГЁ ГЇГҐГ°ГҐГ¤Г Г·ГҐ ГґГ Г©Г«Г  Г®ГІГЄГ«ГѕГ·ГЁГ«Г±Гї Bluetooth. ГЏГ°Г®ГўГҐГ°ГјГІГҐ ГЇГ®Г¤ГЄГ«ГѕГ·ГҐГ­ГЁГҐ ГЄ Bluetooth Г­Г  ГіГ±ГІГ°Г®Г©Г±ГІГўГҐ.").ShowDialog(this)));
                 }
                 else if (ex.InnerException is IOException)
                 {
-                    this.Invoke(new Action(() => new MaterialDialog(this, "Ошибка Bluetooth", "Передача файла прервалась по тайм-ауту. При необходимости повторите попытку и подтвердите получение файла на устройстве.").ShowDialog(this)));
+                    this.Invoke(new Action(() => new MaterialDialog(this, "ГЋГёГЁГЎГЄГ  Bluetooth", "ГЏГҐГ°ГҐГ¤Г Г·Г  ГґГ Г©Г«Г  ГЇГ°ГҐГ°ГўГ Г«Г Г±Гј ГЇГ® ГІГ Г©Г¬-Г ГіГІГі. ГЏГ°ГЁ Г­ГҐГ®ГЎГµГ®Г¤ГЁГ¬Г®Г±ГІГЁ ГЇГ®ГўГІГ®Г°ГЁГІГҐ ГЇГ®ГЇГ»ГІГЄГі ГЁ ГЇГ®Г¤ГІГўГҐГ°Г¤ГЁГІГҐ ГЇГ®Г«ГіГ·ГҐГ­ГЁГҐ ГґГ Г©Г«Г  Г­Г  ГіГ±ГІГ°Г®Г©Г±ГІГўГҐ.").ShowDialog(this)));
                 }
                 else if (ex.InnerException is SocketException)
                 {
-                    this.Invoke(new Action(() => new MaterialDialog(this, "Ошибка Bluetooth", "Ошибка при подключении. Проверьте подключение к Bluetooth на передающем и принимающем устройстве.").ShowDialog(this)));
+                    this.Invoke(new Action(() => new MaterialDialog(this, "ГЋГёГЁГЎГЄГ  Bluetooth", "ГЋГёГЁГЎГЄГ  ГЇГ°ГЁ ГЇГ®Г¤ГЄГ«ГѕГ·ГҐГ­ГЁГЁ. ГЏГ°Г®ГўГҐГ°ГјГІГҐ ГЇГ®Г¤ГЄГ«ГѕГ·ГҐГ­ГЁГҐ ГЄ Bluetooth Г­Г  ГЇГҐГ°ГҐГ¤Г ГѕГ№ГҐГ¬ ГЁ ГЇГ°ГЁГ­ГЁГ¬Г ГѕГ№ГҐГ¬ ГіГ±ГІГ°Г®Г©Г±ГІГўГҐ.").ShowDialog(this)));
                 }
                 else
                 {
-                    this.Invoke(new Action(() => new MaterialDialog(this, "Ошибка Bluetooth", $"При передаче файла возникла ошибка сети:  {ex.Message} {ex.InnerException} . Проверьте подключение к Bluetooth на устройстве.").ShowDialog(this)));
+                    this.Invoke(new Action(() => new MaterialDialog(this, "ГЋГёГЁГЎГЄГ  Bluetooth", $"ГЏГ°ГЁ ГЇГҐГ°ГҐГ¤Г Г·ГҐ ГґГ Г©Г«Г  ГўГ®Г§Г­ГЁГЄГ«Г  Г®ГёГЁГЎГЄГ  Г±ГҐГІГЁ:  {ex.Message} {ex.InnerException} . ГЏГ°Г®ГўГҐГ°ГјГІГҐ ГЇГ®Г¤ГЄГ«ГѕГ·ГҐГ­ГЁГҐ ГЄ Bluetooth Г­Г  ГіГ±ГІГ°Г®Г©Г±ГІГўГҐ.").ShowDialog(this)));
                 }
             }
         }
