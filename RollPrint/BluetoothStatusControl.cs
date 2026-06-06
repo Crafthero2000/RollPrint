@@ -1,4 +1,4 @@
-﻿using RollPrint.Properties;
+using RollPrint.Properties;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -15,19 +15,33 @@ namespace RollPrint
     public partial class BluetoothStatusControl : UserControl
     {
         public enum Status
-        { On, OffOrNotSupported }
+        { On, Off, NotSupported }
 
         private static Status _status;
 
         public Status BluetoothStatus
-        { get { return _status; }
+        { 
+            get { return _status; }
             set
             {
                 if (_status != value)
                 {
                     _status = value;
-                    if (value == Status.On) { pictureBox1.Image = Resources.bluetooth_24dp; materialLabel1.Text = "BLUETOOTH ВКЛЮЧЕН"; }
-                    else { pictureBox1.Image = Resources.bluetooth_disabled_24dp; materialLabel1.Text = "BLUETOOTH ВЫКЛЮЧЕН ИЛИ НЕ ПОДДЕРЖИВАЕТСЯ"; }
+                    if (value == Status.On) 
+                    { 
+                        pictureBox1.Image = Resources.bluetooth_24dp; 
+                        materialLabel1.Text = "BLUETOOTH ВКЛЮЧЕН"; 
+                    }
+                    else if (value == Status.Off)
+                    {
+                        pictureBox1.Image = Resources.bluetooth_disabled_24dp;
+                        materialLabel1.Text = "BLUETOOTH ВЫКЛЮЧЕН";
+                    }
+                    else if (value == Status.NotSupported)
+                    {
+                        pictureBox1.Image = Resources.bluetooth_disabled_24dp;
+                        materialLabel1.Text = "BLUETOOTH НЕ ПОДДЕРЖИВАЕТСЯ";
+                    }
                 }
             }
         }
@@ -35,7 +49,7 @@ namespace RollPrint
         public BluetoothStatusControl()
         {
             InitializeComponent();
-            BluetoothStatus = Status.OffOrNotSupported;
+            BluetoothStatus = Status.NotSupported;
         }
     }
 }
